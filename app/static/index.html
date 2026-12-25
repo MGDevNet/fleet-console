@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet Console</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121826;--panel2:#0f1522;--line:#222b3d;--text:#e6ebf5;--muted:#8a95ab;
+--red:#ef4444;--amber:#f5b301;--green:#22c55e;--grey:#5b6578;--blue:#3b82f6;--cyan:#38bdf8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1600px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+header{display:flex;gap:14px;align-items:center;padding:14px 18px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:#132a1c;color:var(--green);display:grid;place-items:center;font-weight:800}
+h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px}.grow{flex:1}
+.pill{font-size:12px;border-radius:20px;padding:3px 10px;background:#1b2236}
+.pill.shift{background:#2a2410;color:var(--amber)}.pill.off{background:#11281a;color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:12px}
+.stat{padding:12px 16px;border-top:3px solid var(--line);cursor:pointer}.stat b{font-size:28px;display:block}
+.stat.sel{outline:2px solid var(--blue)}
+.s-ok{border-top-color:var(--green)}.s-warn{border-top-color:var(--amber)}.s-crit{border-top-color:var(--red)}.s-offline{border-top-color:var(--grey)}.s-retired{border-top-color:#333b4d}.s-stage{border-top-color:var(--cyan)}
+.toolbar{display:flex;gap:10px;margin-top:12px;padding:10px 12px;align-items:center;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit}
+h2{font-size:15px;margin:18px 2px 8px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.st{padding:12px 14px;cursor:pointer;border-left:5px solid var(--grey);transition:transform .08s}
+.st:hover{transform:translateY(-2px)}
+.st.ok{border-left-color:var(--green)}.st.warn{border-left-color:var(--amber)}.st.crit{border-left-color:var(--red)}.st.retired{opacity:.45}
+.st .nm{font-weight:700;font-size:16px;display:flex;justify-content:space-between}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-top:6px}
+.ok .dot{background:var(--green)}.warn .dot{background:var(--amber)}.crit .dot{background:var(--red)}.offline .dot,.retired .dot{background:var(--grey)}
+.st .sm{font-size:13px;margin-top:4px}.crit .sm{color:#ff8a8a}.warn .sm{color:#ffd166}
+.st .mini{display:flex;gap:10px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.icons{display:flex;gap:5px;margin-top:8px}.ic{font-size:11px;padding:1px 6px;border-radius:6px;background:#1b2236;color:var(--muted)}
+.ic.bad{background:#3a1416;color:#ff8a8a}.ic.good{background:#11281a;color:#7ee2a1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:500}
+/* drawer */
+.shade{position:fixed;inset:0;background:#0008;display:none}.shade.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:20px;transform:translateX(100%);transition:transform .18s}
+.drawer.on{transform:none}
+.close{float:right;background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:12px 0;font-size:13px}.facts span{color:var(--muted)}
+.chk{border:1px solid var(--line);border-left:4px solid var(--grey);border-radius:10px;padding:10px 12px;margin:8px 0}
+.chk.crit{border-left-color:var(--red)}.chk.warn{border-left-color:var(--amber)}.chk.info{border-left-color:var(--cyan)}
+.chk b{display:block}.chk .d{color:var(--muted);font-size:12px}.chk .fx{margin-top:6px;font-size:13px;background:var(--panel2);border-radius:8px;padding:8px}
+.chk .fx:before{content:"How to fix: ";font-weight:700;color:var(--cyan)}
+.inp{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
+.chip{font-size:11px;padding:2px 8px;border-radius:10px;background:#1b2236}.chip.deploying{background:#0f2a3a;color:var(--cyan)}.chip.not_deployed{background:#2a2410;color:var(--amber)}.chip.production{background:#11281a;color:#7ee2a1}.chip.retired{color:var(--muted)}
+.allok{padding:14px;border-radius:10px;background:#11281a;color:#7ee2a1}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.btn{background:#1d2a44;border:1px solid #2c3d63;color:var(--text);border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}.btn:hover{background:#26375a}.btn.dis{opacity:.45;cursor:not-allowed}
+@media (max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div class="logo">FC</div>
+    <div><h1>Fleet Console</h1><div class="sub">Example Warehouse packing line · health of every station · one-click fixes</div></div>
+    <div class="grow"></div>
+    <span id="shift" class="pill">…</span>
+    <span class="sub" id="upd"></span>
+  </header>
+
+  <div class="stats">
+    <div class="card stat s-ok" data-f="ok"><b id="c-ok">–</b><span class="sub">Healthy</span></div>
+    <div class="card stat s-warn" data-f="warn"><b id="c-warn">–</b><span class="sub">Warnings</span></div>
+    <div class="card stat s-crit" data-f="crit"><b id="c-crit">–</b><span class="sub">Problems</span></div>
+    <div class="card stat s-offline" data-f="offline"><b id="c-offline">–</b><span class="sub">Offline</span></div>
+    <div class="card stat s-stage" data-f="stage"><b id="c-stage">–</b><span class="sub">Not deployed (Foreman)</span></div>
+    <div class="card stat s-retired" data-f="retired"><b id="c-retired">–</b><span class="sub">Out of service</span></div>
+  </div>
+
+  <div class="card toolbar">
+    <input id="q" placeholder="Search a station, IP or problem (e.g. Fresh07, printer, chrome)">
+    <span class="sub" id="filt"></span>
+  </div>
+
+  <div id="groups"></div>
+
+  <h2>Deployment (Foreman · packing stations only)</h2>
+  <div class="card" style="padding:10px 12px">
+    <div class="sub">Lifecycle: <b>Not deployed</b> (registered in Foreman, Build OFF) → <b>Deploying</b> (Build ON, installs at its next network boot) → <b>Production</b> (reporting to monitoring). The switch port change VLAN 70 ↔ 9 is done by IT.</div>
+    <table style="margin-top:8px"><thead><tr><th>Station</th><th>Type</th><th>State</th><th>MAC</th><th>IP</th><th>Build</th><th></th></tr></thead><tbody id="life"></tbody></table>
+    <details style="margin-top:10px"><summary style="cursor:pointer">➕ Register a new packing station in Foreman</summary>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px">
+        <input id="r-name" class="inp" placeholder="Name: WS-Pack-Fresh21">
+        <select id="r-type" class="inp"><option value="x86">x86 packing station</option><option value="pi">Pi 5 packing station</option></select>
+        <input id="r-mac" class="inp" placeholder="MAC: 02:00:00:00:00:01">
+        <input id="r-serial" class="inp" placeholder="Pi only: last 8 of serial">
+        <button class="btn" id="r-go">Register (Build OFF)</button>
+      </div><div id="r-res" class="sub" style="margin-top:6px"></div></details>
+  </div>
+
+  <h2>Action log (all stations)</h2>
+  <div class="card" style="padding:4px 10px" id="glog"><span class="sub">loading…</span></div>
+  <div class="sub" style="margin:12px 2px">Live data: Prometheus (every 30 s). Detailed checks: collector every 15 min (read-only SSH). Fixes run through the station's fleet-action script only; unsafe ones are locked during the shift.</div>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="drawer" id="drawer"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let data=null, filter=null, openName=null;
+const ago=t=>{if(!t)return"never";const m=Math.round((Date.now()/1000-t)/60);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago";};
+function match(s){const q=$("q").value.trim().toLowerCase();if(filter&&filter!=="stage"&&s.state!==filter)return false;if(filter==="stage")return false;
+  if(!q)return true;return [s.name,s.ip,s.summary,...(s.checks||[]).map(c=>c.title+" "+c.key)].join(" ").toLowerCase().includes(q);}
+function icons(s){const m=s.m||{},c=s.c||{},f=[];
+  const t=(ok,label)=>f.push(`<span class="ic ${ok===null?"":ok?"good":"bad"}">${label}</span>`);
+  if(s.state==="offline"||s.state==="retired")return"";
+  t(s.no_printer?null:(m.kiosk_printer_usb_present===1&&m.kiosk_printer_enabled===1),"Zebra");
+  t(m.kiosk_chrome_up===1,"Chrome");t(m.kiosk_qz_port_up===1,"QZ");t(m.kiosk_web_up===1,"WMS");
+  t(!(s.checks||[]).some(x=>x.key==="standard_drift"),"Std");return f.join("");}
+function card(s){const f=s.facts||{};return `<div class="card st ${s.state}" data-n="${esc(s.name)}">
+  <div class="nm"><span>${esc(s.name.replace("WS-Pack-",""))}</span><span class="dot"></span></div>
+  <div class="sm">${esc(s.summary)}${(s.checks||[]).filter(x=>x.level!=="info").length>1?` <span class="sub">+${s.checks.filter(x=>x.level!=="info").length-1}</span>`:""}</div>
+  <div class="mini">${f.labels_shift!==undefined&&f.labels_shift!==""?`<span>🏷 ${esc(f.labels_shift)} labels</span>`:""}${f.chrome?`<span>Chrome ${esc(f.chrome.split(".")[0])}</span>`:""}${f.uptime_h!=null?`<span>up ${f.uptime_h<48?f.uptime_h+" h":Math.round(f.uptime_h/24)+" d"}</span>`:""}</div>
+  <div class="icons">${icons(s)}</div></div>`;}
+function render(){if(!data)return;const c=data.counts;
+  for(const k of ["ok","warn","crit","offline","retired"])$("c-"+k).textContent=c[k];
+  $("shift").textContent=data.in_shift?"● In shift (4 PM–3 AM): fixes limited":"● Outside the shift";$("shift").className="pill "+(data.in_shift?"shift":"off");
+  $("upd").textContent=`updated ${new Date(data.now*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})} · checks ${ago(data.collected_at)}`;
+  for(const el of document.querySelectorAll(".stat"))el.classList.toggle("sel",el.dataset.f===filter);
+  $("filt").textContent=filter?`showing: ${filter} (click again to clear)`:"";
+  const groups={};for(const s of data.stations.filter(match))(groups[s.group]=groups[s.group]||[]).push(s);
+  const rank={crit:0,warn:1,offline:2,ok:3,retired:4};
+  $("groups").innerHTML=Object.entries(groups).map(([g,l])=>`<h2>${esc(g)} · ${l.length}</h2><div class="grid">${l.sort((a,b)=>rank[a.state]-rank[b.state]||a.name.localeCompare(b.name)).map(card).join("")}</div>`).join("")||`<div class="sub" style="margin:20px 4px">No station matches.</div>`;
+  if(openName)openDrawer(openName,true);}
+function openDrawer(name,refresh){const s=data.stations.find(x=>x.name===name);if(!s)return;openName=name;const f=s.facts||{};
+  const fact=(k,v)=>v===undefined||v===null||v===""?"":`<div><span>${k}</span><br>${esc(v)}</div>`;
+  $("drawer").innerHTML=`<button class="close" onclick="closeDrawer()">✕</button><h1 style="font-size:20px">${esc(s.name)}</h1>
+   <div class="sub">${esc(s.state==="ok"?"Healthy":s.state==="retired"?"Out of service":s.summary)}</div>
+   <div class="facts">${fact("IP",f.ip||s.ip)}${fact("Model",f.model)}${fact("RAM",f.ram_gb?f.ram_gb+" GB":"")}${fact("Chrome",f.chrome)}
+   ${fact("Printer",f.printer)}${fact("Printer state",f.printer_state)}${fact("Labels this shift",f.labels_shift)}${fact("Uptime",f.uptime_h!=null?f.uptime_h+" h":"")}
+   ${fact("WMS response",f.wms_ms!=null?f.wms_ms+" ms":"")}${fact("Memory free",f.mem_free_pct!=null?f.mem_free_pct+"%":"")}${fact("Last 3:30 clean",f.last_clean)}</div>
+   ${(s.checks||[]).length?s.checks.map(c=>`<div class="chk ${c.level}"><b>${esc(c.title)}</b>${c.detail?`<div class="d">${esc(c.detail)}</div>`:""}${c.fix?`<div class="fx">${esc(c.fix)}</div>`:""}</div>`).join(""):
+     (s.state==="retired"?`<div class="sub">Station is marked out of service (alerts muted).</div>`:`<div class="allok">✓ All checks OK: online, Zebra, queue, Chrome, QZ, WMS, unified standard, nightly clean.</div>`)}
+   <h2>One-click fixes</h2><div class="btns" id="abtns">${actionButtons(s)}</div>
+   <div id="ares" class="sub" style="margin-top:8px">${lastRes[name]||""}</div>
+   <h2>Rebuild this station (Foreman)</h2>${rebuildGuide(s)}
+   <h2>Action history</h2><div id="alog" class="sub">loading…</div>`;
+  $("drawer").classList.add("on");$("shade").classList.add("on");loadLog(name);}
+let ACTIONS={};const lastRes={};let LIFE={hosts:[]};
+const STN={not_deployed:"Not deployed",deploying:"Deploying",production:"Production",retired:"Out of service"};
+async function loadLife(){try{const r=await fetch("api/lifecycle",{cache:"no-store"});LIFE=await r.json();renderLife();}catch(e){}}
+function lifeBtns(h){if(h.state==="retired")return"";const lock=LIFE.in_shift;
+  return h.build?`<button class="btn lf" data-op="build_off" data-n="${esc(h.name)}">Build OFF</button>`
+   :`<button class="btn lf${lock?" dis":""}" data-op="build_on" data-n="${esc(h.name)}">${h.state==="production"?"Rebuild: Build ON":"Deploy: Build ON"}${lock?" 🔒":""}</button>`;}
+function renderLife(){$("c-stage").textContent=(LIFE.hosts||[]).filter(h=>h.state==="not_deployed"||h.state==="deploying").length;
+  $("life").innerHTML=(LIFE.hosts||[]).map(h=>`<tr><td><b>${esc(h.name)}</b></td><td>${h.type==="pi"?"Pi 5":"x86"}</td><td><span class="chip ${h.state}">${STN[h.state]}</span>${h.health&&h.state==="production"?` <span class="sub">${esc(h.health)}</span>`:""}</td><td>${esc(h.mac)}</td><td>${esc(h.ip||"—")}</td><td>${h.build?"ON":"off"}</td><td>${lifeBtns(h)}</td></tr>`).join("")||`<tr><td colspan="7" class="sub">${esc(LIFE.error||"No packing stations in Foreman.")}</td></tr>`;}
+async function lifeOp(body){const r=await fetch("api/lifecycle",{method:"POST",headers:{"Content-Type":"application/json","X-FC":"1"},body:JSON.stringify(body)});return r.json();}
+document.addEventListener("click",async e=>{const b=e.target.closest(".lf");if(!b)return;e.stopPropagation();const n=b.dataset.n,op=b.dataset.op;
+  if(b.classList.contains("dis")){alert("Build ON is locked during the shift (4 PM–3 AM).");return;}
+  if(op==="build_on"){const t=prompt(`Build ON for ${n}: at its next NETWORK boot (port on VLAN 50) it is ERASED and reinstalled.\nType the station name to confirm:`);if((t||"").trim().toLowerCase()!==n.toLowerCase())return;}
+  b.disabled=true;const j=await lifeOp({op,name:n});alert((j.ok?"✓ ":"✗ ")+(j.out||j.error||""));loadLife();loadLog(null);});
+$("r-go").onclick=async()=>{const body={op:"register",name:$("r-name").value.trim(),type:$("r-type").value,mac:$("r-mac").value.trim(),pi_serial:$("r-serial").value.trim()};
+  const j=await lifeOp(body);$("r-res").innerHTML=(j.ok?'<span style="color:#7ee2a1">✓ ':'<span style="color:#ff8a8a">✗ ')+esc(j.out||j.error)+"</span>";if(j.ok)loadLife();};
+function actionButtons(s){if(s.state==="offline"||s.state==="retired")return `<span class="sub">Not available: station ${s.state==="retired"?"out of service":"offline"}.</span>`;
+  return Object.entries(ACTIONS).map(([k,a])=>{const block=data.in_shift&&!a.safe;
+    return `<button class="btn act${block?" dis":""}" data-a="${k}" ${block?'title="Not allowed during the shift (4 PM–3 AM)"':""}>${esc(a.label)}${block?" 🔒":""}</button>`;}).join("");}
+function rebuildGuide(s){const h=(LIFE.hosts||[]).find(x=>x.name.toLowerCase()===s.name.toLowerCase());
+  if(!h)return `<div class="sub">Not registered in Foreman yet: use "Register a new packing station" in the Deployment section (name + MAC).</div>`;
+  return `<ol class="sub" style="padding-left:18px;line-height:1.8">
+   <li><b>IT:</b> move this station's switch port to <b>VLAN 50</b>.</li>
+   <li>${lifeBtns(h)} <span>(now: Build ${h.build?"<b>ON</b>":"off"})</span></li>
+   <li>Reboot it into the network: <button class="btn act" data-a="netboot">Reboot into network</button> (or F12 at the station).</li>
+   <li>Wait ~30 min: Foreman installs Ubuntu + the full standard; Build turns OFF by itself when done.</li>
+   <li><b>IT:</b> move the port back to <b>VLAN 70</b> and reboot once; it shows up here as Production after IT adds it to monitoring.</li></ol>`;}
+function fmt(t){return new Date(t*1000).toLocaleString([], {month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});}
+function logRows(l){return l.length?`<table><tr><th>When</th><th>Action</th><th>Result</th><th>Who</th></tr>${l.map(r=>`<tr><td>${fmt(r.t)}</td><td>${esc((ACTIONS[r.action]||{}).label||r.action)}${r.station&&!openName?` · ${esc(r.station.replace("WS-Pack-",""))}`:""}</td><td style="color:${r.ok?"#7ee2a1":"#ff8a8a"}">${r.ok?"✓ ":"✗ "}${esc((r.out||"").split("\n").pop().slice(0,70))}</td><td>${esc(r.who)}</td></tr>`).join("")}</table>`:"No actions yet.";}
+async function loadLog(name){try{const r=await fetch("api/actions?station="+encodeURIComponent(name||""),{cache:"no-store"});const j=await r.json();ACTIONS=j.actions;
+  if(name&&$("alog"))$("alog").innerHTML=logRows(j.log.slice(0,15));if(name&&$("abtns")){const s=data.stations.find(x=>x.name===name);if(s)$("abtns").innerHTML=actionButtons(s);}
+  if(!name&&$("glog"))$("glog").innerHTML=logRows(j.log.slice(0,30));}catch(e){}}
+document.addEventListener("click",async e=>{const b=e.target.closest(".act");if(!b||!openName)return;e.stopPropagation();
+  const a=ACTIONS[b.dataset.a];if(b.classList.contains("dis")){$("ares").textContent="🔒 Not allowed during the shift (4 PM–3 AM): it would interrupt the packer.";return;}
+  if(!confirm(`${openName}: ${a.confirm}`))return;
+  b.disabled=true;$("ares").innerHTML="⏳ running "+esc(a.label)+"…";
+  try{const r=await fetch("api/action",{method:"POST",headers:{"Content-Type":"application/json","X-FC":"1"},body:JSON.stringify({station:openName,action:b.dataset.a})});
+    const j=await r.json();lastRes[openName]=$("ares").innerHTML=(j.ok?'<span style="color:#7ee2a1">✓ Done</span> ':'<span style="color:#ff8a8a">✗ Failed</span> ')+esc(j.error||(j.out||"").split("\n").pop());}
+  catch(err){$("ares").textContent="✗ "+err;}
+  b.disabled=false;loadLog(openName);setTimeout(load,4000);});
+function closeDrawer(){openName=null;$("drawer").classList.remove("on");$("shade").classList.remove("on");}
+document.addEventListener("click",e=>{const c=e.target.closest(".st");if(c)openDrawer(c.dataset.n);const st=e.target.closest(".stat");if(st){filter=filter===st.dataset.f?null:st.dataset.f;render();}});
+$("shade").onclick=closeDrawer;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+$("q").addEventListener("input",render);
+async function load(){try{const r=await fetch("api/fleet",{cache:"no-store"});if(r.ok){data=await r.json();render();}}catch(e){}}
+load();loadLog(null);loadLife();setInterval(loadLife,30000);setInterval(load,30000);setInterval(()=>loadLog(null),30000);
+</script>
+</body>
+</html>
